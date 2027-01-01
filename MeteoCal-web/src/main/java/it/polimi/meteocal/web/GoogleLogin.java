@@ -51,7 +51,9 @@ public class GoogleLogin implements Serializable {
     public boolean doLogin() {
         String code = FacesContext.getCurrentInstance().getExternalContext()
                 .getRequestParameterMap().get("code");
-        boolean ris = handleAuthGoogle.doLoginGoogle(code);
+        String state = FacesContext.getCurrentInstance().getExternalContext()
+                .getRequestParameterMap().get("state");
+        boolean ris = handleAuthGoogle.doLoginGoogle(code, state);
         try {
             FacesContext.getCurrentInstance().getExternalContext()
                     .redirect("calendar/calendar.xhtml");

@@ -155,6 +155,10 @@
                 <version>3.6.1</version>
                 <configuration>
                     <argLine>${argLine} -Dfile.encoding=${project.build.sourceEncoding}</argLine>
+                    <environmentVariables>
+                        <GOOGLE_CLIENT_ID>test-client</GOOGLE_CLIENT_ID>
+                        <GOOGLE_CLIENT_SECRET>test-secret</GOOGLE_CLIENT_SECRET>
+                    </environmentVariables>
                 </configuration>
             </plugin>
             <plugin>

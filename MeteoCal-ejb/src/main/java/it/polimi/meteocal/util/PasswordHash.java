@@ -91,6 +91,22 @@ public class PasswordHash {
     public static final int PBKDF2_INDEX = 2;
 
     /**
+     * Returns the hash of a random password that is never disclosed, for
+     * accounts created through a social login: they have no password, and a
+     * predictable one would let anybody use the email login.
+     *
+     * @return a salted PBKDF2 hash of a random password
+     * @throws java.security.NoSuchAlgorithmException
+     * @throws java.security.spec.InvalidKeySpecException
+     */
+    public static String createRandomHash()
+            throws NoSuchAlgorithmException, InvalidKeySpecException {
+        byte[] password = new byte[HASH_BYTE_SIZE];
+        SECURE_RANDOM.nextBytes(password);
+        return createHash(toHex(password));
+    }
+
+    /**
      * Returns a salted PBKDF2 hash of the password.
      *
      * @param password the password to hash

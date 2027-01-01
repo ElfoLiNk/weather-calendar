@@ -201,7 +201,11 @@ public class HandleAuthGoogleImpl implements HandleAuthGoogle {
     }
 
     @Override
-    public boolean doLoginGoogle(String code) {
+    public boolean doLoginGoogle(String code, String state) {
+        if (!AuthUtil.isOauthStateValid(state)) {
+            LOGGER.log(Level.WARN, "Google login refused: the state does not match the session");
+            return false;
+        }
         try {
             HttpTransport httpTransport = GoogleNetHttpTransport.newTrustedTransport();
             GoogleTokenResponse tokenResponse = newFlow()
@@ -348,7 +352,7 @@ public class HandleAuthGoogleImpl implements HandleAuthGoogle {
 
     private void setHashedPassword(User user) {
         try {
-            user.setPassword(PasswordHash.createHash(user.getFirstName() + "." + user.getLastName()));
+            user.setPassword(PasswordHash.createRandomHash());
         } catch (NoSuchAlgorithmException | InvalidKeySpecException ex) {
             LOGGER.log(Level.FATAL, ex, ex);
         }
@@ -380,7 +384,8 @@ public class HandleAuthGoogleImpl implements HandleAuthGoogle {
         // other
         // options at https://developers.google.com/+/web/signin/
         return newFlow().newAuthorizationUrl()
-                .setRedirectUri(REDIRECT_URL).build();
+                .setRedirectUri(REDIRECT_URL)
+                .setState(AuthUtil.getOauthState()).build();
 
     }
 

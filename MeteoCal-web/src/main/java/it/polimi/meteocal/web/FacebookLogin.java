@@ -51,7 +51,9 @@ public class FacebookLogin implements Serializable {
     public boolean doLogin() {
         String faceCode = FacesContext.getCurrentInstance()
                 .getExternalContext().getRequestParameterMap().get("code");
-        boolean ris = handleAuthFacebook.doLoginFacebook(faceCode);
+        String state = FacesContext.getCurrentInstance()
+                .getExternalContext().getRequestParameterMap().get("state");
+        boolean ris = handleAuthFacebook.doLoginFacebook(faceCode, state);
         if (ris) {
             try {
                 FacesContext.getCurrentInstance().getExternalContext()

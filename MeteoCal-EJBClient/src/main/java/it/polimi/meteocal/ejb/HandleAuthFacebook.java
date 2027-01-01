@@ -31,9 +31,10 @@ public interface HandleAuthFacebook {
      * the user in the DB
      *
      * @param faceCode initial code for the OAuth authorization
+     * @param state the state returned by the provider, checked against the session
      * @return true if the login is succesfull, false otherwise
      */
-    boolean doLoginFacebook(String faceCode);
+    boolean doLoginFacebook(String faceCode, String state);
 
     /**
      * Method that creates the Facebook login url for the user session
