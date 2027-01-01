@@ -31,9 +31,10 @@ public interface HandleAuthGoogle {
      * the user in the DB
      *
      * @param code initial code for the OAuth authorization
+     * @param state the state returned by the provider, checked against the session
      * @return true if the login is succesfull, false otherwise
      */
-    boolean doLoginGoogle(String code);
+    boolean doLoginGoogle(String code, String state);
 
     /**
      * Method that creates the Google login url for the user session

@@ -19,6 +19,10 @@ package it.polimi.meteocal.util;
 import it.polimi.meteocal.auth.User;
 import jakarta.faces.context.FacesContext;
 import java.io.Serializable;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.Base64;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
@@ -28,6 +32,9 @@ import jakarta.servlet.http.HttpSession;
  * @author Matteo Gazzetta, Alessandro Fato
  */
 public class AuthUtil {
+
+    private static final String OAUTH_STATE_KEY = "oauthState";
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private AuthUtil() {
         throw new IllegalStateException("Utility class");
@@ -83,6 +90,49 @@ public class AuthUtil {
             }
         }
         return null;
+    }
+
+    /**
+     * Random value that ties a social login to the current session, so that a
+     * callback started by somebody else is refused. It stays the same for the
+     * whole session because the login links are rendered many times.
+     *
+     * @return the state to send to the provider, or null without a request
+     */
+    public static String getOauthState() {
+        FacesContext context = FacesContext.getCurrentInstance();
+        if (context == null) {
+            return null;
+        }
+        HttpSession session = ((HttpServletRequest) context.getExternalContext()
+                .getRequest()).getSession(true);
+        String state = (String) session.getAttribute(OAUTH_STATE_KEY);
+        if (state == null) {
+            byte[] random = new byte[32];
+            SECURE_RANDOM.nextBytes(random);
+            state = Base64.getUrlEncoder().withoutPadding().encodeToString(random);
+            session.setAttribute(OAUTH_STATE_KEY, state);
+        }
+        return state;
+    }
+
+    /**
+     * Check the state returned by a social login provider
+     *
+     * @param state the value received in the callback
+     * @return true if it is the one sent from the current session
+     */
+    public static boolean isOauthStateValid(String state) {
+        FacesContext context = FacesContext.getCurrentInstance();
+        if (context == null || state == null) {
+            return false;
+        }
+        HttpSession session = ((HttpServletRequest) context.getExternalContext()
+                .getRequest()).getSession(false);
+        Object expected = session == null ? null : session.getAttribute(OAUTH_STATE_KEY);
+        return expected != null && MessageDigest.isEqual(
+                expected.toString().getBytes(StandardCharsets.UTF_8),
+                state.getBytes(StandardCharsets.UTF_8));
     }
 
     /**

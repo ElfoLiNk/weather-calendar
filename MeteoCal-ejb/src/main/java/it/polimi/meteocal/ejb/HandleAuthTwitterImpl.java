@@ -247,7 +247,7 @@ public class HandleAuthTwitterImpl implements HandleAuthTwitter {
 
     private void setHashedPassword(User utente) {
         try {
-            utente.setPassword(PasswordHash.createHash(utente.getFirstName() + "." + utente.getLastName()));
+            utente.setPassword(PasswordHash.createRandomHash());
         } catch (NoSuchAlgorithmException | InvalidKeySpecException ex) {
             LOGGER.log(Level.FATAL, ex, ex);
         }

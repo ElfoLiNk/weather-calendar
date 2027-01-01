@@ -33,11 +33,9 @@ import java.text.SimpleDateFormat;
 import java.util.Objects;
 import java.util.TimeZone;
 import jakarta.ejb.Stateless;
-import jakarta.faces.context.FacesContext;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
-import jakarta.servlet.http.HttpSession;
 import org.apache.http.client.ResponseHandler;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.impl.client.BasicResponseHandler;
@@ -87,7 +85,11 @@ public class HandleAuthFacebookImpl implements HandleAuthFacebook {
     }
 
     @Override
-    public boolean doLoginFacebook(String faceCode) {
+    public boolean doLoginFacebook(String faceCode, String state) {
+        if (!AuthUtil.isOauthStateValid(state)) {
+            LOGGER.log(Level.WARN, "Facebook login refused: the state does not match the session");
+            return false;
+        }
         if (faceCode != null && !"".equals(faceCode)) {
             boolean success = false;
             String redirectUrl = URL_BASE
@@ -210,14 +212,11 @@ public class HandleAuthFacebookImpl implements HandleAuthFacebook {
 
     @Override
     public String getUrlLoginFacebook() {
-        HttpSession session = (HttpSession) FacesContext.getCurrentInstance()
-                .getExternalContext().getSession(false);
-        String sessionId = session.getId();
         String redirectUrl = URL_BASE + "/MeteoCal-web/loginFacebook.xhtml";
         return "https://www.facebook.com/dialog/oauth?client_id="
                 + APP_ID + "&redirect_uri=" + redirectUrl + "&scope="
                 + "public_profile,user_friends,email"/*scopeUser + scopeFriend + scopeExtended */ + "&state="
-                + sessionId;
+                + AuthUtil.getOauthState();
 
     }
 
@@ -264,7 +263,7 @@ public class HandleAuthFacebookImpl implements HandleAuthFacebook {
         utente.setDateBirth(birthdayDate);
         utente.setAvatar("https://graph.facebook.com/" + userFB.getId() + "/picture?type=normal");
         try {
-            utente.setPassword(PasswordHash.createHash(userFB.getFirstName() + "." + userFB.getLastName()));
+            utente.setPassword(PasswordHash.createRandomHash());
         } catch (NoSuchAlgorithmException | InvalidKeySpecException ex) {
             LOGGER.log(Level.FATAL, ex, ex);
         }
